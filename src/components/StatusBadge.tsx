@@ -1,22 +1,23 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { cores } from '../theme';
+import { cores, raio } from '../theme';
 import { StatusConexao } from '../types';
 
 const INFO: Record<StatusConexao, { texto: string; cor: string }> = {
   conectando: { texto: 'Conectando…', cor: cores.aviso },
-  conectado: { texto: 'Conectado', cor: cores.ok },
+  conectado: { texto: 'Ao vivo', cor: cores.ok },
   reconectando: { texto: 'Reconectando…', cor: cores.aviso },
   offline: { texto: 'Offline', cor: cores.alerta },
-  erro: { texto: 'Erro de conexão', cor: cores.alerta },
+  erro: { texto: 'Erro', cor: cores.alerta },
 };
 
-export function StatusBadge({ status }: { status: StatusConexao }) {
-  const { texto, cor } = INFO[status];
+/** Pílula com bolinha colorida mostrando o estado da conexão. */
+export function StatusBadge({ status, demo }: { status: StatusConexao; demo?: boolean }) {
+  const { texto, cor } = demo ? { texto: 'Demonstração', cor: cores.destaque } : INFO[status];
   return (
-    <View style={styles.badge}>
+    <View style={[styles.badge, { borderColor: cor + '55', backgroundColor: cor + '14' }]}>
       <View style={[styles.ponto, { backgroundColor: cor }]} />
-      <Text style={styles.texto}>{texto}</Text>
+      <Text style={[styles.texto, { color: cor }]}>{texto}</Text>
     </View>
   );
 }
@@ -25,15 +26,12 @@ const styles = StyleSheet.create({
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    backgroundColor: cores.card,
-    borderColor: cores.borda,
+    gap: 7,
     borderWidth: 1,
-    borderRadius: 999,
+    borderRadius: raio.pilula,
     paddingVertical: 6,
     paddingHorizontal: 12,
-    alignSelf: 'flex-start',
   },
-  ponto: { width: 10, height: 10, borderRadius: 5 },
-  texto: { color: cores.textoSuave, fontSize: 13 },
+  ponto: { width: 7, height: 7, borderRadius: 4 },
+  texto: { fontSize: 12, fontWeight: '700' },
 });

@@ -1,3 +1,4 @@
 # Bibliotecas usadas no Wokwi (aba "Library Manager")
 PubSubClient
 DHT sensor library for ESPx
+ArduinoJson
