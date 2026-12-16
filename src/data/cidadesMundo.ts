@@ -1,0 +1,53 @@
+import { Local } from '../services/clima';
+
+/** Cidades espalhadas pelo mundo, mostradas no mapa da aba Mundo. */
+export const CIDADES_MUNDO: Local[] = [
+  // Américas
+  { id: 'sao-paulo', nome: 'São Paulo', pais: 'Brasil', codigoPais: 'BR', latitude: -23.55, longitude: -46.63 },
+  { id: 'rio', nome: 'Rio de Janeiro', pais: 'Brasil', codigoPais: 'BR', latitude: -22.91, longitude: -43.17 },
+  { id: 'brasilia', nome: 'Brasília', pais: 'Brasil', codigoPais: 'BR', latitude: -15.79, longitude: -47.88 },
+  { id: 'manaus', nome: 'Manaus', pais: 'Brasil', codigoPais: 'BR', latitude: -3.12, longitude: -60.02 },
+  { id: 'salvador', nome: 'Salvador', pais: 'Brasil', codigoPais: 'BR', latitude: -12.97, longitude: -38.5 },
+  { id: 'porto-alegre', nome: 'Porto Alegre', pais: 'Brasil', codigoPais: 'BR', latitude: -30.03, longitude: -51.23 },
+  { id: 'buenos-aires', nome: 'Buenos Aires', pais: 'Argentina', codigoPais: 'AR', latitude: -34.6, longitude: -58.38 },
+  { id: 'santiago', nome: 'Santiago', pais: 'Chile', codigoPais: 'CL', latitude: -33.45, longitude: -70.67 },
+  { id: 'lima', nome: 'Lima', pais: 'Peru', codigoPais: 'PE', latitude: -12.05, longitude: -77.04 },
+  { id: 'bogota', nome: 'Bogotá', pais: 'Colômbia', codigoPais: 'CO', latitude: 4.71, longitude: -74.07 },
+  { id: 'cidade-mexico', nome: 'Cidade do México', pais: 'México', codigoPais: 'MX', latitude: 19.43, longitude: -99.13 },
+  { id: 'nova-york', nome: 'Nova York', pais: 'EUA', codigoPais: 'US', latitude: 40.71, longitude: -74.01 },
+  { id: 'los-angeles', nome: 'Los Angeles', pais: 'EUA', codigoPais: 'US', latitude: 34.05, longitude: -118.24 },
+  { id: 'chicago', nome: 'Chicago', pais: 'EUA', codigoPais: 'US', latitude: 41.88, longitude: -87.63 },
+  { id: 'toronto', nome: 'Toronto', pais: 'Canadá', codigoPais: 'CA', latitude: 43.65, longitude: -79.38 },
+  { id: 'anchorage', nome: 'Anchorage', pais: 'EUA', codigoPais: 'US', latitude: 61.22, longitude: -149.9 },
+  // Europa
+  { id: 'lisboa', nome: 'Lisboa', pais: 'Portugal', codigoPais: 'PT', latitude: 38.72, longitude: -9.14 },
+  { id: 'madri', nome: 'Madri', pais: 'Espanha', codigoPais: 'ES', latitude: 40.42, longitude: -3.7 },
+  { id: 'londres', nome: 'Londres', pais: 'Reino Unido', codigoPais: 'GB', latitude: 51.51, longitude: -0.13 },
+  { id: 'paris', nome: 'Paris', pais: 'França', codigoPais: 'FR', latitude: 48.86, longitude: 2.35 },
+  { id: 'berlim', nome: 'Berlim', pais: 'Alemanha', codigoPais: 'DE', latitude: 52.52, longitude: 13.41 },
+  { id: 'roma', nome: 'Roma', pais: 'Itália', codigoPais: 'IT', latitude: 41.9, longitude: 12.5 },
+  { id: 'moscou', nome: 'Moscou', pais: 'Rússia', codigoPais: 'RU', latitude: 55.76, longitude: 37.62 },
+  { id: 'reykjavik', nome: 'Reykjavík', pais: 'Islândia', codigoPais: 'IS', latitude: 64.15, longitude: -21.94 },
+  // África e Oriente Médio
+  { id: 'cairo', nome: 'Cairo', pais: 'Egito', codigoPais: 'EG', latitude: 30.04, longitude: 31.24 },
+  { id: 'lagos', nome: 'Lagos', pais: 'Nigéria', codigoPais: 'NG', latitude: 6.52, longitude: 3.38 },
+  { id: 'nairobi', nome: 'Nairóbi', pais: 'Quênia', codigoPais: 'KE', latitude: -1.29, longitude: 36.82 },
+  { id: 'cidade-do-cabo', nome: 'Cidade do Cabo', pais: 'África do Sul', codigoPais: 'ZA', latitude: -33.92, longitude: 18.42 },
+  { id: 'luanda', nome: 'Luanda', pais: 'Angola', codigoPais: 'AO', latitude: -8.84, longitude: 13.23 },
+  { id: 'dubai', nome: 'Dubai', pais: 'Emirados Árabes', codigoPais: 'AE', latitude: 25.2, longitude: 55.27 },
+  { id: 'riad', nome: 'Riad', pais: 'Arábia Saudita', codigoPais: 'SA', latitude: 24.71, longitude: 46.68 },
+  // Ásia e Oceania
+  { id: 'mumbai', nome: 'Mumbai', pais: 'Índia', codigoPais: 'IN', latitude: 19.08, longitude: 72.88 },
+  { id: 'nova-deli', nome: 'Nova Délhi', pais: 'Índia', codigoPais: 'IN', latitude: 28.61, longitude: 77.21 },
+  { id: 'bangkok', nome: 'Bangkok', pais: 'Tailândia', codigoPais: 'TH', latitude: 13.76, longitude: 100.5 },
+  { id: 'singapura', nome: 'Singapura', pais: 'Singapura', codigoPais: 'SG', latitude: 1.35, longitude: 103.82 },
+  { id: 'pequim', nome: 'Pequim', pais: 'China', codigoPais: 'CN', latitude: 39.9, longitude: 116.41 },
+  { id: 'xangai', nome: 'Xangai', pais: 'China', codigoPais: 'CN', latitude: 31.23, longitude: 121.47 },
+  { id: 'toquio', nome: 'Tóquio', pais: 'Japão', codigoPais: 'JP', latitude: 35.68, longitude: 139.69 },
+  { id: 'seul', nome: 'Seul', pais: 'Coreia do Sul', codigoPais: 'KR', latitude: 37.57, longitude: 126.98 },
+  { id: 'jacarta', nome: 'Jacarta', pais: 'Indonésia', codigoPais: 'ID', latitude: -6.21, longitude: 106.85 },
+  { id: 'sydney', nome: 'Sydney', pais: 'Austrália', codigoPais: 'AU', latitude: -33.87, longitude: 151.21 },
+  { id: 'perth', nome: 'Perth', pais: 'Austrália', codigoPais: 'AU', latitude: -31.95, longitude: 115.86 },
+  { id: 'auckland', nome: 'Auckland', pais: 'Nova Zelândia', codigoPais: 'NZ', latitude: -36.85, longitude: 174.76 },
+  { id: 'yakutsk', nome: 'Yakutsk', pais: 'Rússia', codigoPais: 'RU', latitude: 62.03, longitude: 129.73 },
+];

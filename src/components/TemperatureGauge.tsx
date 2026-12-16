@@ -77,7 +77,13 @@ export function TemperatureGauge({ temperatura, faixas, tendencia, porMinuto, no
       <View style={styles.medidor}>
         <Svg width={LARGURA} height={CY + 8}>
           {/* trilho de fundo */}
-          <Path d={arco(ESCALA_MIN, ESCALA_MAX)} stroke={cores.cardClaro} strokeWidth={ESPESSURA + 8} strokeLinecap="round" fill="none" />
+          <Path
+            d={arco(ESCALA_MIN, ESCALA_MAX)}
+            stroke={cores.cardClaro}
+            strokeWidth={ESPESSURA + 8}
+            strokeLinecap="round"
+            fill="none"
+          />
           {segmentos.map((s) => {
             const ativo = info !== null && temperatura! >= s.de && temperatura! <= s.ate;
             return (
@@ -106,9 +112,7 @@ export function TemperatureGauge({ temperatura, faixas, tendencia, porMinuto, no
             <Text style={styles.unidade}>°C</Text>
           </Text>
           <View style={[styles.pilula, { backgroundColor: (info?.cor ?? cores.textoFraco) + '22' }]}>
-            <Text style={[styles.pilulaTexto, { color: info?.cor ?? cores.textoSuave }]}>
-              {info ? info.titulo : 'Sem dados'}
-            </Text>
+            <Text style={[styles.pilulaTexto, { color: info?.cor ?? cores.textoSuave }]}>{info ? info.titulo : 'Sem dados'}</Text>
           </View>
         </View>
       </View>
@@ -135,7 +139,14 @@ const styles = StyleSheet.create({
   topo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   local: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   localTexto: { color: cores.textoSuave, fontSize: 13, fontWeight: '700' },
-  tendencia: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: raio.pilula, paddingHorizontal: 10, paddingVertical: 4 },
+  tendencia: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderRadius: raio.pilula,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
   tendenciaTexto: { fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] },
   medidor: { alignItems: 'center', marginTop: 10 },
   centro: { position: 'absolute', bottom: 0, alignItems: 'center' },

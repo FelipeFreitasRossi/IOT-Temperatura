@@ -4,16 +4,19 @@ import Slider from '@react-native-community/slider';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 
+import { ComodoSelector } from '../components/ComodoSelector';
+import { ConexaoCard } from '../components/ConexaoCard';
+import { VentiladorCard } from '../components/VentiladorCard';
 import { ScreenScaffold } from '../components/efeitos/ScreenScaffold';
 import { StatusBadge } from '../components/StatusBadge';
 import { Card } from '../components/ui/Card';
 import { SIMULACAO, topicoDeComandos } from '../config/padroes';
-import { useAjustes } from '../context/AjustesContext';
+import { useFaixasAtivas } from '../context/AjustesContext';
 import { useSensor } from '../context/SensorContext';
 import { cores, raio } from '../theme';
 import { Comando } from '../types';
 import { classificarTemperatura } from '../utils/classificacao';
-import { formatarHora, formatarNumero } from '../utils/estatisticas';
+import { descreverComando, formatarHora, formatarNumero } from '../utils/estatisticas';
 
 /**
  * Aba Controle: o app ENVIA comandos ao ESP32 pelo MQTT.
@@ -22,9 +25,8 @@ import { formatarHora, formatarNumero } from '../utils/estatisticas';
  * - As faixas dos Ajustes são enviadas para os LEDs do ESP32
  */
 export function ControleScreen() {
-  const { ajustes } = useAjustes();
-  const { status, ultima, emDemonstracao, podeEnviar, enviarComando, comandosEnviados, faixasSincronizadasEm } = useSensor();
-  const { faixas } = ajustes;
+  const { comodo, status, emDemonstracao, podeEnviar, enviarComando, comandosEnviados, faixasSincronizadasEm } = useSensor();
+  const { faixas, agendamento } = useFaixasAtivas();
 
   const [alvo, setAlvo] = useState(34);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -39,13 +41,15 @@ export function ControleScreen() {
 
   const enviar = (comando: Comando, mensagem: string) => {
     const ok = enviarComando(comando);
-    Haptics.notificationAsync(ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error).catch(() => {});
-    setAviso(ok ? mensagem : 'Não foi possível enviar: verifique a conexão.');
+    Haptics.notificationAsync(ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error).catch(
+      () => {},
+    );
+    setAviso(ok ? mensagem : 'Não foi possível enviar: o app não está conectado ao broker.');
   };
 
   return (
     <ScreenScaffold
-      subtitulo="Enviar comandos ao ESP32"
+      subtitulo={`Comandos para o ESP32 · ${comodo.nome}`}
       titulo="Controle"
       direita={<StatusBadge status={status} demo={emDemonstracao} />}
       corFundo={info.cor}
@@ -61,28 +65,13 @@ export function ControleScreen() {
         </View>
       ) : null}
 
-      {/* Estado atual do ESP32 */}
-      <Card titulo="ESP32 agora">
-        <View style={styles.estado}>
-          <View style={[styles.estadoIcone, { backgroundColor: (ultima?.simulado ? cores.destaque : cores.ok) + '22' }]}>
-            <MaterialCommunityIcons
-              name={ultima?.simulado ? 'remote' : 'thermometer'}
-              size={22}
-              color={ultima?.simulado ? cores.destaque : cores.ok}
-            />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.estadoTitulo}>
-              {!ultima || emDemonstracao ? 'Sem dados do ESP32' : ultima.simulado ? 'Controlado pelo celular' : 'Usando o sensor real (DHT22)'}
-            </Text>
-            <Text style={styles.estadoSub}>
-              {ultima && !emDemonstracao
-                ? `${formatarNumero(ultima.temperatura)} °C agora${ultima.simulado && ultima.alvo != null ? ` · indo para ${formatarNumero(ultima.alvo)} °C` : ''}`
-                : 'Inicie a simulação no Wokwi ou rode npm run simular'}
-            </Text>
-          </View>
-        </View>
-      </Card>
+      <ComodoSelector />
+
+      {/* Diagnóstico: app ↔ broker ↔ ESP32 */}
+      <ConexaoCard />
+
+      {/* Ventilador (relé) e termostato */}
+      <VentiladorCard />
 
       {/* Simulador de temperatura */}
       <Card titulo="Simular temperatura">
@@ -124,7 +113,10 @@ export function ControleScreen() {
                   Haptics.selectionAsync().catch(() => {});
                   setAlvo(a.valor);
                 }}
-                style={[styles.atalho, { borderColor: cor + (ativo ? 'cc' : '44'), backgroundColor: cor + (ativo ? '2a' : '10') }]}
+                style={[
+                  styles.atalho,
+                  { borderColor: cor + (ativo ? 'cc' : '44'), backgroundColor: cor + (ativo ? '2a' : '10') },
+                ]}
               >
                 <Text style={[styles.atalhoRotulo, { color: cor }]}>{a.rotulo}</Text>
                 <Text style={styles.atalhoValor}>{a.valor}°</Text>
@@ -135,15 +127,22 @@ export function ControleScreen() {
 
         <Pressable
           disabled={!podeEnviar}
-          onPress={() => enviar({ acao: 'simular', temperatura: alvo }, `Enviado! O ESP32 vai levar a temperatura até ${formatarNumero(alvo)} °C.`)}
-          style={({ pressed }) => [styles.botao, { backgroundColor: info.cor }, pressed && { opacity: 0.85 }, !podeEnviar && styles.desativado]}
+          onPress={() =>
+            enviar({ acao: 'simular', temperatura: alvo }, `Comando enviado: levar a temperatura até ${formatarNumero(alvo)} °C.`)
+          }
+          style={({ pressed }) => [
+            styles.botao,
+            { backgroundColor: info.cor },
+            pressed && { opacity: 0.85 },
+            !podeEnviar && styles.desativado,
+          ]}
         >
           <MaterialCommunityIcons name="send" size={18} color="#0b0f14" />
           <Text style={styles.botaoTexto}>Enviar para o ESP32</Text>
         </Pressable>
         <Pressable
           disabled={!podeEnviar}
-          onPress={() => enviar({ acao: 'parar_simulacao' }, 'Enviado! O ESP32 voltou a usar o sensor real.')}
+          onPress={() => enviar({ acao: 'parar_simulacao' }, 'Comando enviado: voltar ao sensor real.')}
           style={({ pressed }) => [styles.botaoSecundario, pressed && { opacity: 0.7 }, !podeEnviar && styles.desativado]}
         >
           <MaterialCommunityIcons name="thermometer" size={18} color={cores.texto} />
@@ -151,6 +150,13 @@ export function ControleScreen() {
         </Pressable>
 
         {aviso ? <Text style={styles.aviso}>{aviso}</Text> : null}
+        {comandosEnviados[0] && comandosEnviados[0].comando.acao !== 'faixas' ? (
+          <Text style={[styles.aviso, { color: comandosEnviados[0].confirmadoEm ? cores.ok : cores.textoSuave }]}>
+            {comandosEnviados[0].confirmadoEm
+              ? '✓ O ESP32 recebeu! Veja o LCD e os LEDs no Wokwi.'
+              : '⏳ Aguardando o ESP32 confirmar…'}
+          </Text>
+        ) : null}
       </Card>
 
       {/* Faixas sincronizadas */}
@@ -170,7 +176,7 @@ export function ControleScreen() {
         </View>
         <Text style={styles.ajuda}>
           {faixasSincronizadasEm
-            ? `✓ Enviadas ao ESP32 às ${formatarHora(faixasSincronizadasEm)}. Mude os valores em Ajustes e elas são reenviadas sozinhas.`
+            ? `✓ Enviadas ao ESP32 às ${formatarHora(faixasSincronizadasEm)}${agendamento ? ` (agendamento "${agendamento.nome}")` : ''}. Mude em Ajustes e elas são reenviadas sozinhas.`
             : 'Ainda não enviadas. Elas vão automaticamente quando o app conectar no modo Ao vivo.'}
         </Text>
         <Pressable
@@ -189,23 +195,23 @@ export function ControleScreen() {
           <Text style={styles.ajuda}>Nenhum comando enviado ainda.</Text>
         ) : (
           comandosEnviados.slice(0, 6).map((c, i) => (
-            <View key={`${c.em}-${i}`} style={styles.logLinha}>
+            <View key={`${c.id}-${i}`} style={styles.logLinha}>
               <MaterialCommunityIcons name={iconeComando(c.comando)} size={16} color={cores.textoSuave} />
               <Text style={styles.logTexto}>{descreverComando(c.comando)}</Text>
+              <MaterialCommunityIcons
+                name={c.confirmadoEm ? 'check-all' : 'clock-outline'}
+                size={16}
+                color={c.confirmadoEm ? cores.ok : cores.textoFraco}
+              />
               <Text style={styles.logHora}>{formatarHora(c.em)}</Text>
             </View>
           ))
         )}
-        <Text style={[styles.ajuda, styles.mono]}>Tópico: {topicoDeComandos(ajustes.topico)}</Text>
+        <Text style={styles.ajuda}>✓✓ = o ESP32 confirmou que recebeu</Text>
+        <Text style={[styles.ajuda, styles.mono, { marginTop: 4 }]}>Tópico: {topicoDeComandos(comodo.topico)}</Text>
       </Card>
     </ScreenScaffold>
   );
-}
-
-function descreverComando(c: Comando) {
-  if (c.acao === 'simular') return `Simular ${formatarNumero(c.temperatura)} °C`;
-  if (c.acao === 'parar_simulacao') return 'Voltar ao sensor real';
-  return `Faixas ${c.idealMin}–${c.idealMax}° / crítico ${c.critica}°`;
 }
 
 function iconeComando(c: Comando): 'thermometer-chevron-up' | 'thermometer' | 'tune-variant' {
@@ -233,7 +239,15 @@ const styles = StyleSheet.create({
   alvoLinha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   alvoValor: { fontSize: 52, fontWeight: '800', letterSpacing: -1.5, fontVariant: ['tabular-nums'] },
   alvoUnidade: { fontSize: 22, fontWeight: '600', letterSpacing: 0 },
-  alvoPilula: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  alvoPilula: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
   alvoPilulaTexto: { fontSize: 12, fontWeight: '800' },
   slider: { width: '100%', height: 40, marginTop: 6 },
   escala: { flexDirection: 'row', justifyContent: 'space-between', marginTop: -4 },
@@ -278,7 +292,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: cores.borda,
   },
-  led: { width: 14, height: 14, borderRadius: 7, shadowOpacity: 0.9, shadowRadius: 8, shadowOffset: { width: 0, height: 0 }, elevation: 4 },
+  led: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    shadowOpacity: 0.9,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 4,
+  },
   faixaRotulo: { color: cores.textoSuave, fontSize: 12, fontWeight: '700' },
   faixaValor: { color: cores.texto, fontSize: 14, fontWeight: '800' },
   ajuda: { color: cores.textoSuave, fontSize: 12, lineHeight: 17, marginTop: 10 },

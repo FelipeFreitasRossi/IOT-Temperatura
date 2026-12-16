@@ -34,7 +34,9 @@ export function HumidityCard({ umidade, faixa }: { umidade: number | null; faixa
         <View style={[styles.faixaIdeal, { left: `${faixa.min}%`, width: `${faixa.max - faixa.min}%` }]} />
         <View style={[styles.preenchimento, { width: `${pct}%` }]} />
       </View>
-      <Text style={styles.sub}>ideal {faixa.min}–{faixa.max}%</Text>
+      <Text style={styles.sub}>
+        ideal {faixa.min}–{faixa.max}%
+      </Text>
     </View>
   );
 }

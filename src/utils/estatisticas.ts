@@ -1,4 +1,4 @@
-import { Evento, FaixasTemperatura, Leitura, NivelTemperatura, Tendencia } from '../types';
+import { Comando, Evento, FaixasTemperatura, Leitura, NivelTemperatura, Tendencia } from '../types';
 import { nivelDaTemperatura } from './classificacao';
 
 export interface Resumo {
@@ -85,6 +85,32 @@ export function formatarHora(ts: number) {
   return new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 
+/** "15/12 14:30" (ou só a hora, se for hoje). */
+export function formatarDataHora(ts: number) {
+  const d = new Date(ts);
+  const hoje = new Date();
+  const mesmoDia = d.toDateString() === hoje.toDateString();
+  const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  if (mesmoDia) return formatarHora(ts);
+  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} ${hora}`;
+}
+
 export function formatarNumero(v: number | null, casas = 1) {
   return v === null ? '--' : v.toFixed(casas).replace('.', ',');
+}
+
+/** Texto curto de um comando, para mostrar na tela. */
+export function descreverComando(c: Comando) {
+  switch (c.acao) {
+    case 'simular':
+      return `Simular ${formatarNumero(c.temperatura)} °C`;
+    case 'parar_simulacao':
+      return 'Voltar ao sensor real';
+    case 'faixas':
+      return `Faixas ${c.idealMin}–${c.idealMax}° / crítico ${c.critica}°`;
+    case 'ventilador':
+      return `Ventilador: ${c.modo === 'auto' ? 'automático' : c.modo}`;
+    case 'termostato':
+      return `Termostato ${formatarNumero(c.setpoint)} °C ±${formatarNumero(c.histerese)}`;
+  }
 }

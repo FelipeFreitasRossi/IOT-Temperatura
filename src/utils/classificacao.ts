@@ -35,7 +35,11 @@ export function classificarTemperatura(t: number, f: FaixasTemperatura): InfoNiv
   const nivel = nivelDaTemperatura(t, f);
   const textos: Record<NivelTemperatura, Omit<InfoNivel, 'nivel' | 'cor'>> = {
     frio: { titulo: 'Abaixo do ideal', mensagem: `Menos de ${f.idealMin} °C. O ambiente está frio.`, icone: 'snowflake' },
-    ideal: { titulo: 'Temperatura ideal', mensagem: `Tudo certo: entre ${f.idealMin} e ${f.idealMax} °C.`, icone: 'check-circle' },
+    ideal: {
+      titulo: 'Temperatura ideal',
+      mensagem: `Tudo certo: entre ${f.idealMin} e ${f.idealMax} °C.`,
+      icone: 'check-circle',
+    },
     atencao: { titulo: 'Atenção', mensagem: `Passou de ${f.idealMax} °C. Está esquentando.`, icone: 'alert' },
     critico: { titulo: 'Temperatura crítica!', mensagem: `Acima de ${f.critica} °C. Verifique o ambiente agora.`, icone: 'fire' },
   };

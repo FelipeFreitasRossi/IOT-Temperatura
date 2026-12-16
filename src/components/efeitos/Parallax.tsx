@@ -12,7 +12,11 @@ export function Parallax({ children, distancia = 320 }: { children: ReactNode; d
   const scrollY = useContext(ScrollYContext);
   if (!scrollY) return <>{children}</>;
 
-  const translateY = scrollY.interpolate({ inputRange: [-100, 0, distancia], outputRange: [-30, 0, distancia * 0.35], extrapolate: 'clamp' });
+  const translateY = scrollY.interpolate({
+    inputRange: [-100, 0, distancia],
+    outputRange: [-30, 0, distancia * 0.35],
+    extrapolate: 'clamp',
+  });
   const scale = scrollY.interpolate({ inputRange: [-150, 0, distancia], outputRange: [1.06, 1, 0.92], extrapolate: 'clamp' });
   const opacity = scrollY.interpolate({ inputRange: [0, distancia], outputRange: [1, 0.25], extrapolate: 'clamp' });
 

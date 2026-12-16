@@ -2,3 +2,4 @@
 PubSubClient
 DHT sensor library for ESPx
 ArduinoJson
+LiquidCrystal I2C

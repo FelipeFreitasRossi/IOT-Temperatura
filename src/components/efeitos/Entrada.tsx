@@ -1,9 +1,9 @@
-import { ReactNode, useEffect, useRef } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { Animated, Easing } from 'react-native';
 
 /** Faz o conteúdo surgir de baixo para cima, com um atraso por posição (efeito "cascata"). */
 export function Entrada({ indice, children }: { indice: number; children: ReactNode }) {
-  const progresso = useRef(new Animated.Value(0)).current;
+  const [progresso] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     Animated.timing(progresso, {

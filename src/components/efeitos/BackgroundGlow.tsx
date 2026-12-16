@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Defs, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
 
@@ -17,8 +17,8 @@ interface Props {
  */
 export function BackgroundGlow({ cor, scrollY }: Props) {
   const { width, height } = useWindowDimensions();
-  const flutuar = useRef(new Animated.Value(0)).current;
-  const aparecer = useRef(new Animated.Value(0)).current;
+  const [flutuar] = useState(() => new Animated.Value(0));
+  const [aparecer] = useState(() => new Animated.Value(0));
 
   // Movimento contínuo, ida e volta, em 9 segundos
   useEffect(() => {

@@ -7,20 +7,35 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.climasense.iot"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0b0f14",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.climasense.iot",
+      "permissions": ["VIBRATE", "POST_NOTIFICATIONS"]
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "name": "IOT Temperatura",
+      "themeColor": "#090d12",
+      "backgroundColor": "#090d12"
     },
-    "backgroundColor": "#0f1419"
+    "backgroundColor": "#0f1419",
+    "scheme": "iottemperatura",
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "color": "#ff453a"
+        }
+      ]
+    ]
   }
 }

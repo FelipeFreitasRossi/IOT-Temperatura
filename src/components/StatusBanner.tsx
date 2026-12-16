@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
@@ -10,7 +10,7 @@ import { InfoNivel } from '../utils/classificacao';
  * No estado crítico ela pisca para chamar atenção.
  */
 export function StatusBanner({ info }: { info: InfoNivel | null }) {
-  const pulso = useRef(new Animated.Value(1)).current;
+  const [pulso] = useState(() => new Animated.Value(1));
   const critico = info?.nivel === 'critico';
 
   useEffect(() => {
@@ -36,9 +36,7 @@ export function StatusBanner({ info }: { info: InfoNivel | null }) {
         <MaterialCommunityIcons name={info?.icone ?? 'access-point'} size={22} color={cor} />
       </Animated.View>
       <View style={styles.textos}>
-        <Text style={[styles.titulo, { color: info ? cor : cores.texto }]}>
-          {info?.titulo ?? 'Aguardando o sensor'}
-        </Text>
+        <Text style={[styles.titulo, { color: info ? cor : cores.texto }]}>{info?.titulo ?? 'Aguardando o sensor'}</Text>
         <Text style={styles.mensagem}>
           {info?.mensagem ?? 'Inicie o ESP32 no Wokwi ou ative o modo demonstração em Ajustes.'}
         </Text>

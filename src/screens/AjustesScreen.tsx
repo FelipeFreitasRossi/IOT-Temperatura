@@ -1,15 +1,18 @@
-import { ReactNode, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { ScreenScaffold } from '../components/efeitos/ScreenScaffold';
 import { Card } from '../components/ui/Card';
+import { Ajuda, Divisor, LinhaSwitch } from '../components/ui/Formulario';
 import { Segmentado } from '../components/ui/Segmentado';
 import { Stepper } from '../components/ui/Stepper';
-import { MQTT_BROKER } from '../config/padroes';
 import { useAjustes } from '../context/AjustesContext';
 import { cores, raio } from '../theme';
 import { Fonte } from '../types';
+import { AgendamentosSection } from './ajustes/AgendamentosSection';
+import { BrokerSection } from './ajustes/BrokerSection';
+import { ComodosSection } from './ajustes/ComodosSection';
+import { ServidorSection } from './ajustes/ServidorSection';
 
 const OPCOES_FONTE: { valor: Fonte; rotulo: string }[] = [
   { valor: 'ao-vivo', rotulo: 'Ao vivo' },
@@ -19,33 +22,26 @@ const OPCOES_FONTE: { valor: Fonte; rotulo: string }[] = [
 ];
 
 const EXPLICACAO_FONTE: Record<Fonte, string> = {
-  'ao-vivo': 'Mostrando os dados reais do ESP32 (Wokwi), recebidos pelo MQTT.',
+  'ao-vivo': 'Mostrando os dados reais dos ESP32 (Wokwi), recebidos pelo MQTT.',
   'demo-normal': 'Demonstração: temperatura estável em torno de 22 °C.',
   'demo-calor': 'Demonstração: a temperatura sobe até ~35 °C e passa do crítico.',
   'demo-frio': 'Demonstração: a temperatura cai até ~13 °C.',
 };
 
-export function AjustesScreen() {
+export function AjustesScreen({ onVerBoasVindas }: { onVerBoasVindas?: () => void }) {
   const { ajustes, atualizar, restaurarPadrao } = useAjustes();
   const { faixas, umidade } = ajustes;
 
-  // Os campos de texto só salvam ao terminar de digitar
-  const [topico, setTopico] = useState(ajustes.topico);
-  const [nome, setNome] = useState(ajustes.nomeAmbiente);
-  useEffect(() => setTopico(ajustes.topico), [ajustes.topico]);
-  useEffect(() => setNome(ajustes.nomeAmbiente), [ajustes.nomeAmbiente]);
-
   return (
     <ScreenScaffold subtitulo="Configurações" titulo="Ajustes" corFundo={cores.destaque}>
-
       <Card titulo="Fonte dos dados">
         <Segmentado opcoes={OPCOES_FONTE} valor={ajustes.fonte} onChange={(fonte) => atualizar({ fonte })} />
-        <Text style={[styles.ajuda, ajustes.fonte !== 'ao-vivo' && { color: cores.destaque }]}>
-          {EXPLICACAO_FONTE[ajustes.fonte]}
-        </Text>
+        <Ajuda cor={ajustes.fonte !== 'ao-vivo' ? cores.destaque : undefined}>{EXPLICACAO_FONTE[ajustes.fonte]}</Ajuda>
       </Card>
 
-      <Card titulo="Faixas de temperatura">
+      <ComodosSection />
+
+      <Card titulo="Faixas de temperatura (normais)">
         <Stepper
           rotulo="Ideal a partir de"
           descricao="Abaixo disso é frio"
@@ -78,10 +74,10 @@ export function AjustesScreen() {
           cor={cores.alerta}
           onChange={(v) => atualizar({ faixas: { ...faixas, critica: v } })}
         />
-        <Text style={styles.nota}>
-          💡 No modo Ao vivo, as faixas são enviadas automaticamente ao ESP32 pelo MQTT (os LEDs do Wokwi passam a usar estes valores).
-        </Text>
+        <Ajuda>💡 No modo Ao vivo, as faixas vigentes são enviadas automaticamente aos ESP32 pelo MQTT.</Ajuda>
       </Card>
+
+      <AgendamentosSection />
 
       <Card titulo="Umidade confortável">
         <Stepper
@@ -106,68 +102,43 @@ export function AjustesScreen() {
       </Card>
 
       <Card titulo="Alertas">
-        <View style={styles.linhaSwitch}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.rotulo}>Vibrar no nível crítico</Text>
-            <Text style={styles.ajudaPequena}>O celular vibra quando a temperatura passa do crítico.</Text>
-          </View>
-          <Switch
-            value={ajustes.vibrar}
-            onValueChange={(vibrar) => atualizar({ vibrar })}
-            trackColor={{ true: cores.ok, false: cores.cardClaro }}
-            thumbColor="#fff"
-          />
-        </View>
+        <LinhaSwitch
+          titulo="Vibrar no nível crítico"
+          descricao="O celular vibra quando algum cômodo passa do crítico (com o app aberto)."
+          valor={ajustes.vibrar}
+          onChange={(vibrar) => atualizar({ vibrar })}
+        />
+        <Ajuda>Para receber alertas com o app fechado, conecte o servidor abaixo e entre na sua conta.</Ajuda>
       </Card>
 
-      <Card titulo="Conexão MQTT">
-        <Campo rotulo="Nome do ambiente">
-          <TextInput
-            style={styles.input}
-            value={nome}
-            onChangeText={setNome}
-            onEndEditing={() => atualizar({ nomeAmbiente: nome.trim() || 'Sala' })}
-            onBlur={() => atualizar({ nomeAmbiente: nome.trim() || 'Sala' })}
-            placeholder="Ex.: Sala, Quarto, Estufa"
-            placeholderTextColor={cores.textoFraco}
-          />
-        </Campo>
-        <Campo rotulo="Tópico (igual ao do ESP32)">
-          <TextInput
-            style={[styles.input, styles.inputMono]}
-            value={topico}
-            onChangeText={setTopico}
-            onEndEditing={() => topico.trim() && atualizar({ topico: topico.trim() })}
-            onBlur={() => topico.trim() && atualizar({ topico: topico.trim() })}
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
-        </Campo>
-        <View style={styles.infoBroker}>
-          <MaterialCommunityIcons name="server-network" size={16} color={cores.textoSuave} />
-          <Text style={styles.ajudaPequena}>
-            Broker: {MQTT_BROKER.hostname}:{MQTT_BROKER.port} (WebSocket seguro)
-          </Text>
-        </View>
-      </Card>
+      <BrokerSection key={JSON.stringify(ajustes.broker)} />
+
+      <ServidorSection />
 
       <Card titulo="Sobre o projeto">
         <Text style={styles.sobre}>
-          Um <Text style={styles.negrito}>ESP32</Text> lê o sensor <Text style={styles.negrito}>DHT22</Text> e envia
-          temperatura e umidade pela internet usando <Text style={styles.negrito}>MQTT</Text>. O broker repassa as
-          mensagens para este app, que mostra tudo em tempo real e avisa quando passa do limite.
+          Cada <Text style={styles.negrito}>ESP32</Text> lê um sensor <Text style={styles.negrito}>DHT22</Text> e envia
+          temperatura e umidade usando <Text style={styles.negrito}>MQTT</Text>. O app mostra tudo em tempo real, controla o
+          ventilador e envia comandos. O <Text style={styles.negrito}>backend</Text> guarda o histórico e manda notificações.
         </Text>
         <View style={styles.fluxo}>
-          {['ESP32', 'Broker', 'App'].map((etapa, i) => (
+          {['ESP32', 'Broker', 'App', 'Backend'].map((etapa, i) => (
             <View key={etapa} style={styles.fluxoItem}>
               <View style={styles.fluxoCaixa}>
                 <Text style={styles.fluxoTexto}>{etapa}</Text>
               </View>
-              {i < 2 && <MaterialCommunityIcons name="arrow-right" size={16} color={cores.textoFraco} />}
+              {i < 3 && <MaterialCommunityIcons name="swap-horizontal" size={14} color={cores.textoFraco} />}
             </View>
           ))}
         </View>
       </Card>
+
+      {onVerBoasVindas ? (
+        <Pressable style={({ pressed }) => [styles.restaurar, pressed && { opacity: 0.7 }]} onPress={onVerBoasVindas}>
+          <MaterialCommunityIcons name="hand-wave-outline" size={18} color={cores.textoSuave} />
+          <Text style={styles.restaurarTexto}>Ver boas-vindas de novo</Text>
+        </Pressable>
+      ) : null}
 
       <Pressable style={({ pressed }) => [styles.restaurar, pressed && { opacity: 0.7 }]} onPress={restaurarPadrao}>
         <MaterialCommunityIcons name="restore" size={18} color={cores.textoSuave} />
@@ -177,53 +148,27 @@ export function AjustesScreen() {
   );
 }
 
-function Divisor() {
-  return <View style={styles.divisor} />;
-}
-
-function Campo({ rotulo, children }: { rotulo: string; children: ReactNode }) {
-  return (
-    <View style={styles.campo}>
-      <Text style={styles.campoRotulo}>{rotulo}</Text>
-      {children}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  ajuda: { color: cores.textoSuave, fontSize: 13, marginTop: 10, lineHeight: 18 },
-  ajudaPequena: { color: cores.textoSuave, fontSize: 12, marginTop: 2, lineHeight: 17 },
-  nota: { color: cores.textoSuave, fontSize: 12, marginTop: 10, lineHeight: 17 },
-  divisor: { height: 1, backgroundColor: cores.borda },
-  linhaSwitch: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  rotulo: { color: cores.texto, fontSize: 15, fontWeight: '600' },
-  campo: { marginBottom: 12 },
-  campoRotulo: { color: cores.textoSuave, fontSize: 12, fontWeight: '600', marginBottom: 6 },
-  input: {
-    backgroundColor: cores.fundo,
-    borderColor: cores.borda,
-    borderWidth: 1,
-    borderRadius: raio.pequeno,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    color: cores.texto,
-    fontSize: 14,
-  },
-  inputMono: { fontFamily: 'monospace', fontSize: 13 },
-  infoBroker: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   sobre: { color: cores.texto, fontSize: 14, lineHeight: 21, opacity: 0.9 },
   negrito: { fontWeight: '800', color: cores.texto },
-  fluxo: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 14 },
-  fluxoItem: { flexDirection: 'row', alignItems: 'center', gap: 6, marginRight: 6 },
+  fluxo: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 14, flexWrap: 'wrap' },
+  fluxoItem: { flexDirection: 'row', alignItems: 'center', gap: 4, marginRight: 4 },
   fluxoCaixa: {
     borderWidth: 1,
     borderColor: cores.borda,
     backgroundColor: cores.cardClaro,
     borderRadius: raio.pequeno,
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     paddingVertical: 6,
   },
   fluxoTexto: { color: cores.texto, fontSize: 12, fontWeight: '700' },
-  restaurar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 14, marginBottom: 10 },
+  restaurar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 14,
+    marginBottom: 10,
+  },
   restaurarTexto: { color: cores.textoSuave, fontSize: 14, fontWeight: '600' },
 });

@@ -1,4 +1,4 @@
-import { Children, isValidElement, ReactNode, useRef } from 'react';
+import { Children, ReactNode, isValidElement, useState } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 
 import { cores, espaco } from '../../theme';
@@ -25,7 +25,7 @@ const ALTURA_BARRA = 52;
  * - cartões surgindo em cascata
  */
 export function ScreenScaffold({ titulo, subtitulo, direita, corFundo = cores.destaque, children }: Props) {
-  const scrollY = useRef(new Animated.Value(0)).current;
+  const [scrollY] = useState(() => new Animated.Value(0));
 
   const onScroll = Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true });
 
@@ -43,16 +43,15 @@ export function ScreenScaffold({ titulo, subtitulo, direita, corFundo = cores.de
     transform: [{ translateY: scrollY.interpolate({ inputRange: [40, 80], outputRange: [-8, 0], extrapolate: 'clamp' }) }],
   };
 
-  let indice = 0;
-  const itens = Children.toArray(children).map((filho) => {
-    if (!isValidElement(filho)) return filho;
-    indice += 1;
-    return (
-      <Entrada key={filho.key ?? indice} indice={indice}>
+  const itens = Children.toArray(children).map((filho, i) =>
+    isValidElement(filho) ? (
+      <Entrada key={filho.key ?? i} indice={i + 1}>
         {filho}
       </Entrada>
-    );
-  });
+    ) : (
+      filho
+    ),
+  );
 
   return (
     <ScrollYContext.Provider value={scrollY}>

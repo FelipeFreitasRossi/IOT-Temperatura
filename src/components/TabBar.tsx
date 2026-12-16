@@ -4,10 +4,16 @@ import * as Haptics from 'expo-haptics';
 
 import { cores } from '../theme';
 
-export type Aba = 'painel' | 'historico' | 'controle' | 'ajustes';
+export type Aba = 'painel' | 'mundo' | 'historico' | 'controle' | 'ajustes';
 
-const ABAS: { id: Aba; rotulo: string; icone: keyof typeof MaterialCommunityIcons.glyphMap; iconeAtivo: keyof typeof MaterialCommunityIcons.glyphMap }[] = [
+const ABAS: {
+  id: Aba;
+  rotulo: string;
+  icone: keyof typeof MaterialCommunityIcons.glyphMap;
+  iconeAtivo: keyof typeof MaterialCommunityIcons.glyphMap;
+}[] = [
   { id: 'painel', rotulo: 'Painel', icone: 'view-dashboard-outline', iconeAtivo: 'view-dashboard' },
+  { id: 'mundo', rotulo: 'Mundo', icone: 'earth', iconeAtivo: 'earth' },
   { id: 'historico', rotulo: 'Histórico', icone: 'chart-timeline-variant', iconeAtivo: 'chart-timeline-variant-shimmer' },
   { id: 'controle', rotulo: 'Controle', icone: 'remote', iconeAtivo: 'remote' },
   { id: 'ajustes', rotulo: 'Ajustes', icone: 'cog-outline', iconeAtivo: 'cog' },
@@ -59,9 +65,9 @@ const styles = StyleSheet.create({
     paddingTop: 8,
   },
   aba: { flex: 1, alignItems: 'center', gap: 3 },
-  iconeFundo: { paddingHorizontal: 16, paddingVertical: 4, borderRadius: 999 },
+  iconeFundo: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999 },
   iconeFundoAtivo: { backgroundColor: cores.cardClaro },
-  rotulo: { fontSize: 11, fontWeight: '700' },
+  rotulo: { fontSize: 10, fontWeight: '700' },
   bolinha: {
     position: 'absolute',
     top: 2,

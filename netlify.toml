@@ -1,0 +1,12 @@
+# Publicação da versão web no Netlify (https://app.netlify.com)
+[build]
+  command = "npm run build:web"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

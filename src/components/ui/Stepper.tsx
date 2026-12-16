@@ -13,13 +13,26 @@ interface Props {
   max: number;
   passo?: number;
   cor?: string;
+  /** Como mostrar o valor (ex.: 22.5 → "22:30"). */
+  formatar?: (valor: number) => string;
   onChange: (valor: number) => void;
 }
 
 /** Linha de ajuste com botões − e + (ex.: "Crítico acima de 30 °C"). */
-export function Stepper({ rotulo, descricao, valor, unidade, min, max, passo = 1, cor = cores.texto, onChange }: Props) {
+export function Stepper({
+  rotulo,
+  descricao,
+  valor,
+  unidade,
+  min,
+  max,
+  passo = 1,
+  cor = cores.texto,
+  formatar,
+  onChange,
+}: Props) {
   const mudar = (delta: number) => {
-    const novo = Math.min(max, Math.max(min, valor + delta));
+    const novo = Math.round(Math.min(max, Math.max(min, valor + delta)) * 100) / 100;
     if (novo !== valor) {
       Haptics.selectionAsync().catch(() => {});
       onChange(novo);
@@ -35,8 +48,8 @@ export function Stepper({ rotulo, descricao, valor, unidade, min, max, passo = 1
       <View style={styles.controle}>
         <Botao icone="minus" desativado={valor <= min} onPress={() => mudar(-passo)} />
         <Text style={[styles.valor, { color: cor }]}>
-          {valor}
-          <Text style={styles.unidade}>{unidade}</Text>
+          {formatar ? formatar(valor) : String(valor).replace('.', ',')}
+          {formatar ? null : <Text style={styles.unidade}>{unidade}</Text>}
         </Text>
         <Botao icone="plus" desativado={valor >= max} onPress={() => mudar(passo)} />
       </View>
